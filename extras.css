@@ -1,0 +1,68 @@
+#tools,.tabs,#marks,.panelHead,.stops button,.tours button{display:flex;align-items:center;gap:8px}
+#tools{margin-left:auto}#tools button,#tools+button{margin:0}
+#marks{margin-top:14px}#marks button,.tabs button{flex:1;background:#edf5f3;color:#086a60;margin:0;padding:9px;font-size:14px}
+#marks button[aria-pressed=true],.tabs button[aria-pressed=true]{background:#086a60;color:white}
+#accountDialog{width:min(510px,94vw);overflow-wrap:anywhere}
+progress{display:block;width:100%;margin:7px 0 16px;accent-color:#078676}
+.tabs{flex-wrap:wrap}.tabs button{white-space:nowrap}.saved{max-height:34vh;overflow:auto;margin:15px 0}
+.saved button,.stops button,.tours button{width:100%;text-align:left;padding:12px;margin:0;border-bottom:1px solid #88999933}
+.stops strong,.tourPin{background:#086a60;color:#fff;border-radius:50%;min-width:28px;line-height:28px;text-align:center}
+#explore{width:min(780px,95vw);max-width:95vw;padding:20px;max-height:94dvh}
+.panelHead{justify-content:space-between;margin-bottom:12px}.panelHead h2{margin:0}.panelHead button{font-size:24px;padding:2px 12px}
+.tours{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.tours button{display:block;border:1px solid #80909044}.tours img{width:100%;height:130px;object-fit:cover;border-radius:8px;margin-bottom:8px}
+#frame{position:relative;background:#102123;border-radius:12px;overflow:hidden}
+#frame img{display:block;width:100%;height:49dvh;object-fit:contain}
+#frame button{position:absolute;top:50%;transform:translateY(-50%);left:6px;color:white;background:#001d20aa;font-size:32px;padding:0 12px}
+#frame button:last-child{left:auto;right:6px}
+#caption{margin:10px 0}#caption button{font-weight:600;text-align:left;padding:4px 0}#caption a{color:inherit}
+#strip{display:flex;gap:5px;overflow:auto;padding-bottom:5px}
+#strip button{padding:2px;border:3px solid transparent;flex:none}#strip img{width:70px;height:53px;display:block;object-fit:cover;border-radius:7px}#strip .chosen{border-color:#19aa95}
+.dark,.dark dialog,.dark :is(aside,footer,button,a){background:#17282e;color:#edf5f3}
+.dark :is(small,#frame+div small){color:#b6c8ce}
+.dark :is(input,textarea,#feedback textarea){background:#233c43;color:white;border-color:#51666e}
+.dark input::placeholder,.dark textarea::placeholder{color:#bacbd0}
+.dark :is(header,.row,button){border-color:#40565c}
+.dark :is(button,a):hover{background:#30494e}
+.dark :is(.row small[style],article small[style],article>button,article>a:not(.go),#toggleMode,#feedback [role=alert]){color:#81dfd2!important}
+.dark #map{color:#152629;background:#263f45}.dark #map a{background:transparent;color:inherit}
+@media(max-width:850px){body>header{flex-wrap:wrap;gap:6px;padding:6px 12px}#tools{order:5;width:100%;gap:5px}#tools+button{margin-left:auto}#tools button{flex:1;padding:5px;font-size:13px}body>header svg{display:none}.tours{grid-template-columns:1fr}.tours button{display:flex}.tours img{width:30%;height:82px;margin:0}#explore{padding:12px}#frame img{height:42dvh}}
+@media(max-width:390px){body>header small{display:none}#tools button{font-size:12px;padding:5px 2px}}
+.dark #feedback button,.dark #marks button{background:#30494e;color:#eefbf9}
+.dark #feedback button:hover,.dark #marks button:hover{outline:1px solid #81dfd2}
+.dark #feedback button[aria-pressed=true],.dark #feedback button[type=submit],.dark #marks button[aria-pressed=true]{background:#71dfc7;color:#102e2a}
+.dark #feedback #down[aria-pressed=true]{background:#ffaba3;color:#421914}
+#planner label{display:block;flex:1;min-width:0;font-weight:600}
+#planner select{display:block;width:100%;margin:5px 0 12px;padding:12px 8px;border-radius:10px;border:1px solid #90aba9;background:#f3f8f7;color:#18323a;font:inherit;font-weight:400}
+#waypoints>div{display:flex;align-items:center;gap:4px}
+#waypoints button{font-size:20px;margin-top:12px}
+#planner button:disabled{opacity:.3;cursor:default}
+#planner p{color:#bc5843}
+#addPlace,#editRoute,.leg{color:#067064;font-weight:600}
+#routeInfo{border-radius:14px;padding:14px;background:#e6f4f1;margin:12px 0}
+#routeInfo b{font-size:20px}
+#routeInfo small{margin-top:5px}
+.routingCredit{margin-top:12px}
+.routingCredit a{color:inherit;text-decoration:underline;padding:0}
+.dark #planner select,.dark #routeInfo{background:#30494e;color:white}
+.dark #addPlace,.dark #editRoute,.dark .leg{color:#81dfd2}
+.dark #planner p{color:#ffb4a9}
+#createRoute,#buildRoute{width:100%;margin:14px 0}
+#waypoints .pickPoint{display:block;color:#086a60;background:#e5f4ef;padding:6px 12px;font-size:14px;margin:-6px 0 16px}
+#pointMap{height:clamp(210px,52dvh,470px);margin:12px 0;border-radius:14px;overflow:hidden;position:relative;color:#162c34}
+.pickActions{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.pickActions .go{margin:0}.pickActions button:disabled{opacity:.45}
+#position{min-height:20px}
+.dark #waypoints .pickPoint{background:#30494e;color:#a6f1dc}
+@media(max-width:500px){#waypoints>div button{padding:7px}#waypoints label{font-size:14px}}
+#sections{display:flex;gap:4px;padding:4px;border-radius:14px;background:#edf4f3;margin:0 0 14px}
+#sections button{flex:auto;font-weight:600;font-size:14px;padding:10px 4px;line-height:1.2;background:transparent;color:#365954;white-space:nowrap}
+#sections button[aria-pressed=true]{background:#086a60;color:white;box-shadow:0 2px 6px #143b3520}
+#seasonInfo{margin:0 0 10px}
+.seasonCard{border-radius:14px;margin:12px 0;padding:4px 14px 12px;background:#edf5f3}
+.seasonCard b{display:block;color:#076959;margin-top:8px}
+.seasonCard a{font-size:13px;background:transparent;padding:6px 0 0}
+.dark #sections,.dark .seasonCard{background:#263f45}
+.dark #sections button,.dark .seasonCard b{color:#d3eee9}
+.dark #sections button[aria-pressed=true]{background:#71dfc7;color:#102e2a}
+@media(max-width:740px){#sections{margin-bottom:8px}#sections button{font-size:clamp(11px,3.55vw,15px);padding:9px 2px}}
