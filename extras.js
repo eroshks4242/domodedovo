@@ -61,7 +61,7 @@ function drawProfile(){
 $('#accountBtn').onclick=()=>{loadProfile();$('#accountDialog').showModal()}
 $('.closeAuth').onclick=()=>$('#accountDialog').close()
 loadProfile()
-function openPlace(p){reset();select(p)}
+function openPlace(p){reset();if(p.category===activeCategory){leisure=true;render()}select(p)}
 function attachExtras(p){
  const pic=$('article .picture')
  pic.onclick=e=>{e.preventDefault();gallery(p)}
@@ -293,3 +293,42 @@ function choosePoint(ids,index,refresh,label){
 }
 
 
+function refreshSaved(){
+ loadProfile()
+ loadPopularity()
+ document.getElementById('feedback')?.refresh?.()
+}
+window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith('dmd-place-'))refreshSaved()})
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshSaved()})
+$('#backup').onclick=()=>{
+ const rows=places.map(p=>({...readPlace(p.id),place:p.id})).filter(m=>m.vote||m.comments.length||m.favorite||m.visited)
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'domodedovo-1',rows})],{type:'application/json'}))
+ link.download='domodedovo-'+new Date().toISOString().slice(0,10)+'.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+$('#restore').onclick=()=>$('#importData').click()
+$('#importData').onchange=async e=>{
+ const file=e.target.files[0], msg=$('#copies [role=status]')
+ if(!file)return
+ e.target.value=''
+ try{
+  if(file.size>5000000)throw Error()
+  const {format,rows}=JSON.parse(await file.text())
+  if(format!=='domodedovo-1'||!Array.isArray(rows)||rows.length>places.length)throw Error()
+  const merged=rows.map(r=>{
+   if(!Number.isInteger(r.place)||!placeById(r.place)||![-1,0,1].includes(r.vote)||!Array.isArray(r.comments))throw Error()
+   const current=readPlace(r.place)
+   const comments=new Map(current.comments.map(c=>[c.id,c]))
+   for(const c of r.comments){
+    if(!Number.isSafeInteger(c.id)||!Number.isSafeInteger(c.time)||typeof c.text!=='string'||c.text.length>1000)throw Error()
+    if(!comments.has(c.id))comments.set(c.id,{id:c.id,time:c.time,text:c.text})
+   }
+   return [r.place,{vote:current.vote||r.vote,visited:+!!(current.visited||r.visited),favorite:+!!(current.favorite||r.favorite),comments:[...comments.values()].sort((a,b)=>b.time-a.time)}]
+  })
+  if(!merged.every(([id,value])=>savePlace(id,value)))return
+  refreshSaved()
+  msg.textContent='Копия загружена. Мест в копии: '+merged.length
+ }catch{msg.textContent='Выберите файл JSON, сохранённый на этой карте.'}
+}

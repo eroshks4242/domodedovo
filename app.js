@@ -9,7 +9,8 @@ const $=s=>document.querySelector(s), cats={
 Храмы:['#8358a8','M12 1V5M10 2.8H14M8 11C6 8 11 7 12 5C13 7 18 8 16 11ZM7 21V12H17V21M10.5 21V18a1.5 1.5 0 0 1 3 0V21M3 21H21M3 21V15L7 13M21 21V15L17 13'],
 Усадьбы:['#ad741e','M2 10L12 3 22 10M5 9V21H19V9M10 21V14H14V21M12 9V10']}
 let leisure=false
-const seasons=['Все','Лето у воды','Зима']
+const activeCategory='Активный отдых'
+const seasons=['Все','Лето у воды','Зима',activeCategory]
 function activities(p){
  return [cat!=='Зима'&&p.summer,cat!=='Лето у воды'&&p.winter].filter(Boolean).join(' · ')
 }
@@ -43,10 +44,10 @@ $('#count').textContent='Найдено мест: '+shown.length+(scores?' · С
 function render(){
  $('#sections').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(leisure)))
  $('#seasonInfo').hidden=!leisure
- $('#seasonInfo').textContent=cat==='Зима'?'Перед поездкой проверьте работу горок и катков.':cat==='Лето у воды'?'Отдых у воды не означает, что купание разрешено.':'Выберите сезон или посмотрите все места отдыха.'
+ $('#seasonInfo').textContent=cat==='Зима'?'Перед поездкой проверьте работу горок и катков.':cat==='Лето у воды'?'Отдых у воды не означает, что купание разрешено.':cat===activeCategory?'Спортивные площадки, рыбалка и загородные клубы.':'Выберите занятие или сезон.'
  $('input').placeholder=leisure?'Найти парк или занятие':'Поиск по названию или адресу'
- $('nav').innerHTML=(leisure?seasons:['Все',...Object.keys(cats)]).map(c=>'<button class="'+(c===cat?'active':'')+'">'+c+'</button>').join('')
- shown=places.filter(p=>(leisure?activities(p):(cat==='Все'||cat===p.category||(cat==='Для детей'&&p.kids)))&&norm([p.name,p.address,p.category,activities(p),p.kids?'для детей':'',p.winter?'зима':'',p.summer?'лето вода':'',p.winter?.includes('тюбинг')?'санки':''].join(' ')).includes(norm($('input').value.trim())))
+ $('nav').innerHTML=(leisure?seasons:['Все',...Object.keys(cats).filter(k=>k!==activeCategory)]).map(c=>'<button class="'+(c===cat?'active':'')+'">'+c+'</button>').join('')
+ shown=places.filter(p=>(leisure?(cat===activeCategory?p.category===activeCategory:activities(p)):p.category!==activeCategory&&(cat==='Все'||cat===p.category||(cat==='Для детей'&&p.kids)))&&norm([p.name,p.address,p.category,activities(p),p.kids?'для детей':'',p.winter?'зима':'',p.summer?'лето вода':'',p.winter?.includes('тюбинг')?'санки':''].join(' ')).includes(norm($('input').value.trim())))
  drawList()
  update()
 }
@@ -75,12 +76,13 @@ function select(p){
  a.hidden=false
  a.innerHTML=`<button onclick="back()">← К списку</button>
  <a class="picture" href="${photoFile(p)}" title="Открыть фотографию"><img src="${photoFile(p)}" alt="${p.name}"></a>
- ${p.credit?"<small>"+p.credit+"</small>":""}<small style="color:${cats[p.category][0]}">${p.category}</small><h2>${p.name}</h2><b>${p.address}</b>${p.summer||p.winter?'<div class="seasonCard">'+(p.summer?'<b>Лето у воды</b><div>'+p.summer+'</div>':'')+(p.winter?'<b>Зима</b><div>'+p.winter+'</div>':'')+(p.winterSource?'<a href="'+p.winterSource+'">Зимние площадки округа ↗</a>':'')+'</div>':''}<div id="feedback"></div><a id="panoOpen" href="https://yandex.ru/maps/?ll=${p.lon},${p.lat}&amp;z=17&amp;panorama%5Bpoint%5D=${p.lon},${p.lat}"><strong>360°</strong> Открыть панораму ↗</a><small>В Яндекс Картах, если рядом есть уличная съёмка.</small><p>${p.desc.split('|').join('</p><p>')}</p><small>${p.approx?"Примерное расположение · ":""}${xy(p).join(', ')}</small>
+ ${p.credit?"<small>"+p.credit+"</small>":""}<small style="color:${cats[p.category][0]}">${p.category}</small><h2>${p.name}</h2><b>${p.address}</b>${p.summer||p.winter?'<div class="seasonCard">'+(p.summer?'<b>Лето у воды</b><div>'+p.summer+'</div>':'')+(p.winter?'<b>Зима</b><div>'+p.winter+'</div>':'')+(p.winterSource?'<a href="'+p.winterSource+'">Зимние площадки округа ↗</a>':'')+'</div>':''}<div id="feedback"></div><div id="panoCheck" hidden><a id="panoOpen" href="https://yandex.ru/maps/?ll=${p.lon},${p.lat}&amp;z=17&amp;panorama%5Bpoint%5D=${p.lon},${p.lat}"><strong>360°</strong> Открыть панораму ↗</a><small>Уличная съёмка рядом с местом.</small></div><p>${p.desc.split('|').join('</p><p>')}</p><small>${p.approx?"Примерное расположение · ":""}${xy(p).join(', ')}</small>
  ${p.id===28?"":`<button class="go" style="width:100%;padding:12px" onclick="editRoute()">Построить маршрут</button>`}
  <a href="https://yandex.ru/images/search?text=${encodeURIComponent(p.name+' Домодедово '+p.address)}">Ещё фото ↗</a><a href="${p.url}">Источник ↗</a>
  ${p.photo?'<small>Фото: '+'<a href="'+p.photo+'">'+new URL(p.photo).hostname+'</a></small>':''}`
 
  a.querySelectorAll('a').forEach(l=>{l.target='_blank';l.rel='noopener'})
+ checkStreet(p)
  attachExtras(p)
  showFeedback(p.id)
  a.scrollTop=$('aside').scrollTop=0
@@ -96,6 +98,7 @@ function init(y){
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://osm.org/copyright">OpenStreetMap</a>'}).addTo(m).on('tileerror',()=>$('#status').textContent='Нет доступа к карте')
  group=L.layerGroup().addTo(m)
  }
+ if(y&&focusPlace)checkStreet(focusPlace)
  $('#status').textContent=y?'Яндекс Карты':'Резервная карта'
  update=()=>{
  if(y)m.geoObjects.removeAll();else group.clearLayers()
@@ -141,3 +144,15 @@ setTimeout(()=>start(false),12000)
 
 loadPopularity()
 window.addEventListener("focus",loadPopularity)
+async function checkStreet(p){
+ const box=document.getElementById('panoCheck')
+ if(!box||!window.ymaps?.panorama?.locate)return
+ try{
+  const [view]=await ymaps.panorama.locate(xy(p),{radius:100})
+  if(!view||!box.isConnected||focusPlace!==p)return
+  const [lat,lon]=view.getPosition()
+  if(!Number.isFinite(lat)||!Number.isFinite(lon))return
+  box.querySelector('a').href='https://yandex.ru/maps/?ll='+lon+','+lat+'&z=17&panorama%5Bpoint%5D='+lon+','+lat
+  box.hidden=false
+ }catch{/* Без подтверждения съёмки оставляем только фотографию. */}
+}

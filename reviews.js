@@ -4,6 +4,7 @@ function readPlace(id){
 }
 function savePlace(id,changes){
  try{
+  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})
   localStorage.setItem('dmd-place-'+id,JSON.stringify({...readPlace(id),...changes}))
   return true
  }catch{
@@ -28,7 +29,7 @@ function showFeedback(id,open=false){
    const b=find(key)
    b.setAttribute('aria-pressed',data.vote===v)
    b.querySelector('span').textContent=Number(data.vote===v)
-   b.onclick=()=>{if(savePlace(id,{vote:data.vote===v?0:v})){draw();loadPopularity()}}
+   b.onclick=()=>{if(savePlace(id,{vote:readPlace(id).vote===v?0:v})){draw();loadPopularity()}}
   }
   find('#comments').textContent='Комментарии · '+data.comments.length
   const posts=find('#posts')
@@ -63,5 +64,5 @@ function showFeedback(id,open=false){
   else {const c=comments.find(x=>x.id===editing);if(c)Object.assign(c,{text,time})}
   if(savePlace(id,{comments})){resetForm();draw()}
  }
- expand(open);draw()
+ el.refresh=draw;expand(open||readPlace(id).comments.length>0);draw()
 }
